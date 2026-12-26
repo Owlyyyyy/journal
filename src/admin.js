@@ -358,6 +358,48 @@ $('build').onclick = async () => {
   b.disabled = false;
 };
 
+/* ---------- sharing out the room ----------
+   Drag either edge of the writing page. Widths are remembered in this browser. */
+
+{
+  const desk = document.body, LEAST = { list: 150, write: 340, look: 260 }, STRIPS = 36;
+  const parts = { list: { bar: $('pull-list'), box: document.querySelector('.list'), way: 1 }, look: { bar: $('pull-look'), box: document.querySelector('.look'), way: -1 } };
+  let want = {};
+  try { want = JSON.parse(localStorage.deskWidths) || {}; } catch {}
+  const keep = () => { try { localStorage.deskWidths = JSON.stringify(want); } catch {} };
+  const width = k => parts[k].box.getBoundingClientRect().width;
+  const room = () => { const s = getComputedStyle(desk); return desk.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight) - STRIPS; };
+  const most = k => Math.max(LEAST[k], room() - LEAST.write - width(k === 'list' ? 'look' : 'list'));
+  const set = (k, w) => { want[k] = Math.round(Math.min(most(k), Math.max(LEAST[k], w))); desk.style.setProperty('--' + k, want[k] + 'px'); say(); };
+  const say = () => { for (const k in parts) { const b = parts[k].bar; b.ariaValueMin = LEAST[k]; b.ariaValueMax = Math.round(most(k)); b.ariaValueNow = Math.round(width(k)); } };
+  // A smaller window gets narrower pages, but the chosen widths come back with the room.
+  const settle = () => {
+    let list = Number(want.list) || 0, look = Number(want.look) || 0;
+    const has = room(), l = Math.max(LEAST.list, Math.min(list || 236, has - LEAST.write - LEAST.look));
+    list ? desk.style.setProperty('--list', l + 'px') : desk.style.removeProperty('--list');
+    look ? desk.style.setProperty('--look', Math.max(LEAST.look, Math.min(look, has - LEAST.write - l)) + 'px') : desk.style.removeProperty('--look');
+    say();
+  };
+  for (const [k, { bar, way }] of Object.entries(parts)) {
+    bar.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      e.preventDefault(); bar.focus({ focusVisible: false }); bar.setPointerCapture(e.pointerId);
+      const from = e.clientX, was = width(k);
+      desk.classList.add('pulling'); bar.classList.add('held');
+      const go = m => set(k, was + (m.clientX - from) * way);
+      bar.addEventListener('pointermove', go);
+      bar.addEventListener('lostpointercapture', () => { bar.removeEventListener('pointermove', go); desk.classList.remove('pulling'); bar.classList.remove('held'); keep(); }, { once: true });
+    });
+    bar.addEventListener('dblclick', () => { delete want[k]; settle(); keep(); });
+    bar.addEventListener('keydown', e => {
+      const d = { ArrowLeft: -24, ArrowRight: 24 }[e.key];
+      if (d) { e.preventDefault(); set(k, width(k) + d * way); keep(); }
+    });
+  }
+  addEventListener('resize', settle);
+  settle();
+}
+
 /* ---------- preview ----------
    Two frames take turns: the new page loads out of sight, then replaces the old one. */
 
