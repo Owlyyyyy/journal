@@ -268,17 +268,107 @@ const calendar = (date, posts, root, cls = '') => {
 // Roughens the edges of headlines, like ink on newsprint.
 const INK = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-2%" y="-5%" width="104%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>';
 
+/* ---------- what a page is allowed to do ----------
+   Every page carries a list of what it may load and run. Anything else, such as a
+   script smuggled in with pasted text, is refused by the browser. `file:` is there
+   so the pages also work when opened from disk; it means nothing on the web. */
+const HEAD_SCRIPT = `try{document.documentElement.dataset.hand=localStorage.hand||'rough'}catch{}if(window.name==='leaf')document.documentElement.classList.add('in-window')`;
+const allowed = code => { // code: some article has a sandbox, which can open in a window on any page
+  const python = code ? ' ' + new URL(config.pyodide).origin : '';
+  return Object.entries({
+    'default-src': `'none'`,
+    'script-src': `'self' file: 'sha256-${crypto.createHash('sha256').update(HEAD_SCRIPT).digest('base64')}'${code ? ` 'unsafe-eval'${python}` : ''}`,
+    'worker-src': code ? 'blob:' : `'none'`,
+    'style-src': `'self' file: 'unsafe-inline'`,
+    'font-src': `'self' file: data:`,
+    'img-src': `'self' file: data: blob: https:`,
+    'media-src': `'self' file: https:`,
+    'connect-src': `'self' https://*.wikipedia.org${python}`,
+    'frame-src': `'self' file: https: http:`,
+    'object-src': `'none'`, 'base-uri': `'none'`, 'form-action': `'none'`,
+  }).map(x => x.join(' ')).join('; ');
+};
+// Things only the web host can say. Netlify and Cloudflare Pages read this file; others ignore it.
+const HOST_HEADERS = {
+  'Content-Security-Policy': "frame-ancestors 'self'",
+  'X-Frame-Options': 'SAMEORIGIN',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+};
+
+/* ---------- pictures ---------- */
+
+// Hidden data such as where a photo was taken is left out of the finished site.
+// The picture itself isn't touched. The file in static/img stays as it was.
+function withoutHidden(b) {
+  if (b.length > 4 && b.readUInt16BE(0) === 0xffd8) return cleanJpeg(b);
+  if (b.length > 8 && b.toString('latin1', 1, 4) === 'PNG') {
+    const out = [b.subarray(0, 8)];
+    for (let i = 8; i + 12 <= b.length;) {
+      const end = i + 12 + b.readUInt32BE(i);
+      if (end > b.length) return b;
+      if (!/^(eXIf|tEXt|iTXt|zTXt|tIME)$/.test(b.toString('latin1', i + 4, i + 8))) out.push(b.subarray(i, end));
+      i = end;
+    }
+    return Buffer.concat(out);
+  }
+  if (b.toString('latin1', 0, 4) === 'RIFF' && b.toString('latin1', 8, 12) === 'WEBP') {
+    const out = [Buffer.from(b.subarray(0, 12))];
+    for (let i = 12; i + 8 <= b.length;) {
+      const size = b.readUInt32LE(i + 4), end = i + 8 + size + size % 2, name = b.toString('latin1', i, i + 4);
+      if (i + 8 + size > b.length) return b;
+      if (name !== 'EXIF' && name !== 'XMP ') {
+        const part = Buffer.from(b.subarray(i, end));
+        if (name === 'VP8X') part[8] &= ~0x0c;
+        out.push(part);
+      }
+      i = end;
+    }
+    out[0].writeUInt32LE(out.reduce((n, p) => n + p.length, 0) - 8, 4);
+    return Buffer.concat(out);
+  }
+  return b;
+}
+function cleanJpeg(b) {
+  const out = [b.subarray(0, 2)];
+  let i = 2, turn = 1;
+  while (i + 4 <= b.length && b[i] === 0xff && b[i + 1] !== 0xda) {
+    if (b[i + 1] === 0xff) { i++; continue; }
+    const kind = b[i + 1], end = i + 2 + b.readUInt16BE(i + 2);
+    if (end > b.length) return b;
+    if (kind === 0xe1) { try { turn = turnOf(b.subarray(i + 4, end)) || turn; } catch {} }
+    else if (kind !== 0xed && kind !== 0xfe) out.push(b.subarray(i, end));
+    i = end;
+  }
+  if (turn !== 1) { // which way up is worth keeping
+    const e = Buffer.from('ffe100224578696600004d4d002a00000008000101120003000000010001000000000000', 'hex');
+    e[29] = turn; out.splice(1, 0, e);
+  }
+  // Phones hide a second picture, with its own data, after the end of the first.
+  const last = b.indexOf(Buffer.from('ffd9ffd8', 'hex'), i);
+  return Buffer.concat([...out, last < 0 ? b.subarray(i) : b.subarray(i, last + 2)]);
+}
+function turnOf(x) {
+  if (x.toString('latin1', 0, 4) !== 'Exif') return 0;
+  const t = x.subarray(6), le = t[0] === 0x49, u16 = o => le ? t.readUInt16LE(o) : t.readUInt16BE(o), at0 = le ? t.readUInt32LE(4) : t.readUInt32BE(4);
+  for (let k = 0; k < u16(at0); k++) { const o = at0 + 2 + 12 * k; if (u16(o) === 0x112) { const v = u16(o + 8); return v >= 1 && v <= 8 ? v : 0; } }
+  return 0;
+}
+
 const page = ({ title, about, root, left, right, sandbox, cls, posts, file }) => `<!DOCTYPE html>
 <html lang="en" data-root="${root}" data-hand="rough">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="${allowed(posts.some(p => p.sandbox))}">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(about || config.about)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="${root}img/icon.svg">
 <link rel="stylesheet" href="${root}assets/katex.css">
 <link rel="stylesheet" href="${root}assets/journal.css">
-${config.url ? `<link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="${root}rss.xml">\n` : ''}<script>try{document.documentElement.dataset.hand=localStorage.hand||'rough'}catch{}if(window.name==='leaf')document.documentElement.classList.add('in-window')</script>
+${config.url ? `<link rel="alternate" type="application/rss+xml" title="${esc(config.title)}" href="${root}rss.xml">\n` : ''}<script>${HEAD_SCRIPT}</script>
 </head>
 <body class="${cls}"${DEV ? ` data-file="${esc(file)}"` : ''} style="--mark:${[...title].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7) % 100}">
 ${INK}
@@ -412,6 +502,19 @@ async function build() {
   fs.mkdirSync(path.join(OUT, 'assets/fonts'), { recursive: true });
   fs.mkdirSync(path.join(OUT, 'posts'), { recursive: true });
   fs.cpSync(at('static'), OUT, { recursive: true });
+  if (!DEV) {
+    // Only pictures the finished site shows: one that is just in a draft, or was tried and dropped, stays at home.
+    const seen = [fs.existsSync(at('home.md')) ? fs.readFileSync(at('home.md'), 'utf8') : '', ...raw.map(p => fs.readFileSync(at('posts', p.f), 'utf8')), fs.readFileSync(at('src/journal.css'), 'utf8')].join('\n').toLowerCase();
+    const left = [];
+    for (const f of fs.readdirSync(path.join(OUT, 'img'))) {
+      const full = path.join(OUT, 'img', f);
+      if (FURNITURE.has(f) || !/\.(png|jpe?g|webp|gif)$/i.test(f)) continue;
+      if (![f, encodeURI(f), encodeURIComponent(f)].some(n => seen.includes(n.toLowerCase()))) { fs.rmSync(full); left.push(f); }
+      else { const b = fs.readFileSync(full), c = withoutHidden(b); if (c.length !== b.length) fs.writeFileSync(full, c); }
+    }
+    if (left.length) console.log(`Left out, as no finished article uses them: ${left.join(', ')}`);
+    fs.writeFileSync(path.join(OUT, '_headers'), '/*\n' + Object.entries(HOST_HEADERS).map(h => `  ${h.join(': ')}\n`).join(''));
+  }
   // Browsers won't load mask pictures for a page opened from disk, so the paper's edges go inside the stylesheet.
   fs.writeFileSync(path.join(OUT, 'assets/journal.css'), fs.readFileSync(at('src/journal.css'), 'utf8')
     .replace(/url\(\.\.\/img\/(edge-\w+\.png)\)/g, (_, f) => `url(data:image/png;base64,${fs.readFileSync(at('src/paper', f), 'base64')})`));
@@ -569,10 +672,10 @@ async function adminRequest(name, url, job, q, data) {
   fail(404, 'Unknown request.');
 }
 
+const OURS = /^(localhost|127\.0\.0\.1):4000$/;
 async function editorRequest(q, r, listeners) {
-  // Only this machine, and only pages served from here.
+  // Only this machine (checked before this) and only pages served from here.
   const host = q.headers.host || '';
-  if (!/^(localhost|127\.0\.0\.1):4000$/.test(host)) throw new Error('Open the site at http://localhost:4000');
   const url = new URL(q.url, 'http://' + host);
   if (url.pathname === '/__live') {
     r.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' }).write(`event: hello\ndata: ${process.pid}\n\n`); // open pages reload when this number changes
@@ -626,12 +729,17 @@ function serve() {
   const types = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', woff2: 'font/woff2', xml: 'application/xml' };
   const listeners = new Set();
   const server = http.createServer(async (q, r) => {
+    // Other websites open in the same browser may not show, read or reuse anything from here.
+    for (const [k, v] of Object.entries(HOST_HEADERS)) r.setHeader(k, v);
+    r.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+    if (!OURS.test(q.headers.host || '')) { r.writeHead(403, { 'content-type': 'text/plain' }).end('Open the site at http://localhost:4000'); return; }
     if (q.url.startsWith('/__')) {
       try { return await editorRequest(q, r, listeners); }
       catch (e) { r.writeHead(e.status || 400, { 'content-type': 'text/plain; charset=utf-8' }).end(e.message); return; }
     }
     let f;
     try { f = path.join(OUT, decodeURIComponent(new URL(q.url, 'http://x').pathname)); } catch { r.writeHead(400).end(); return; }
+    if (f.includes('\0')) { r.writeHead(400).end(); return; }
     if (f !== OUT && !f.startsWith(OUT + path.sep)) { r.writeHead(403).end(); return; }
     if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
     fs.readFile(f, (e, b) => e ? r.writeHead(404).end('Not found') : r.writeHead(200, { 'content-type': types[path.extname(f).slice(1)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(b));

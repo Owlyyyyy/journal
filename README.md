@@ -74,7 +74,7 @@ Changes are saved into the Markdown file. You can also write them yourself:
 
 `![Caption](photo.jpg){right 40% x=20 y=-30 tilt=5}`
 
-The opening picture takes the same settings on an `imageStyle:` line. On phones every picture goes on its own line. Photos added through the desk or by dropping them on a page are shrunk, and hidden data such as where they were taken is removed. Files you copy into `static/img` yourself are left as they are.
+The opening picture takes the same settings on an `imageStyle:` line. On phones every picture goes on its own line. Photos added through the desk or by dropping them on a page are shrunk, and hidden data such as where they were taken is removed. Files you copy into `static/img` yourself stay as they are there, but the copies in the finished site are cleaned the same way. Pictures that no finished article uses are not put in the site at all.
 
 To make the paper more or less worn, change `--wear` at the top of `src/journal.css`. `0%` is clean.
 
@@ -89,6 +89,15 @@ Readers can click the red pen on the left page and write on an article: circle, 
 ## Put it online
 
 Upload the contents of `site/` to any static host. On Netlify, Cloudflare Pages or Vercel, use `npm run build` as the build command and `site` as the output folder.
+
+## Keeping it safe
+
+There is no server, database or login online, so there is little to attack. On top of that:
+
+- Every page tells the browser which scripts it may run. A `<script>` typed or pasted into an article will not run. Embedded frames (`<iframe>`) do.
+- `site/_headers` adds protections only a web host can give. Netlify and Cloudflare Pages use it. GitHub Pages ignores it.
+- The writing desk answers only on your own computer. Don't put it online or open port 4000.
+- Turn on two-step sign-in where you host the site. That account is the one thing worth stealing.
 
 ## Limits worth knowing
 

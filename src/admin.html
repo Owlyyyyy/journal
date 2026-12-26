@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Writing desk</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="/img/icon.svg">
 <link rel="stylesheet" href="/assets/journal.css">
@@ -21,7 +22,7 @@
 <main class="write">
   <div class="status"><p id="saved" role="status"></p><a id="open" target="_blank" rel="noopener" href="/">Open the page</a></div>
   <div class="clash" id="clash" hidden><p>This article was changed somewhere else since you opened it.</p><button type="button" id="theirs">Load that version</button><button type="button" id="mine">Keep mine</button></div>
-  <form id="fields" onsubmit="return false">
+  <form id="fields">
     <textarea id="f-title" class="title" rows="1" aria-label="Title" placeholder="Title"></textarea>
     <textarea id="f-description" class="sub" rows="2" aria-label="Subtitle" placeholder="Subtitle"></textarea>
     <div class="row">
@@ -40,7 +41,7 @@
       <label class="wide">Description for blind readers <input id="f-imageAlt" autocomplete="off"></label>
     </div>
   </form>
-  <form id="home-fields" onsubmit="return false" hidden>
+  <form id="home-fields" hidden>
     <textarea id="h-title" class="title" rows="1" aria-label="Name of the journal" placeholder="Name of the journal"></textarea>
     <textarea id="h-about" class="sub" rows="2" aria-label="Line under the name" placeholder="Line under the name"></textarea>
     <div class="row">

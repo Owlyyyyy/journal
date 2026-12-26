@@ -388,6 +388,7 @@ addEventListener('message', async e => {
   if (e.data.desk === 'moved') skip = true; // the frame already shows it
   await reread();
 });
+for (const f of ['fields', 'home-fields']) $(f).addEventListener('submit', e => e.preventDefault());
 const live = new EventSource('/__live');
 live.onmessage = () => { $('trouble').hidden = true; refresh(); if (skip) skip = false; else preview(); };
 let server;
