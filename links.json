@@ -1,0 +1,12 @@
+{
+  "https://example.com/": {
+    "frame": true,
+    "title": "Example Domain",
+    "about": ""
+  },
+  "https://gwern.net/": {
+    "frame": true,
+    "title": "Essays",
+    "about": "Personal website of Gwern Branwen (writer, self-experimenter, and programmer): topics: psychology, statistics, technology, deep learning, anime. This index page is a categorized list of Gwern.net pages."
+  }
+}

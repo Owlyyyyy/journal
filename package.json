@@ -1,0 +1,42 @@
+{
+  "name": "journal-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node build.mjs --serve --open",
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "new": "node build.mjs --new"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@fontsource/courier-prime": "^6.0.0",
+    "@fontsource/covered-by-your-grace": "^6.0.0",
+    "@fontsource/homemade-apple": "^6.0.0",
+    "@fontsource/jost": "^6.0.0",
+    "@fontsource/libre-caslon-condensed": "^6.0.0",
+    "@fontsource/mynerve": "^6.0.0",
+    "@fontsource/patrick-hand-sc": "^6.0.0",
+    "@fontsource/reenie-beanie": "^6.0.0",
+    "@fontsource/rock-salt": "^6.0.0",
+    "@fontsource/walter-turncoat": "^6.0.0",
+    "@lezer/highlight": "^1.2.5",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2",
+    "highlight.js": "^11.13.0",
+    "katex": "^0.19.2",
+    "marked": "^18.4.4",
+    "marked-footnote": "^1.4.0"
+  },
+  "engines": {
+    "node": ">=20.11"
+  }
+}

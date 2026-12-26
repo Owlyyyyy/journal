@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Writing desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/img/icon.svg">
+<link rel="stylesheet" href="/assets/journal.css">
+<link rel="stylesheet" href="/assets/admin.css">
+</head>
+<body class="desk">
+<nav class="list" aria-label="Articles">
+  <button type="button" class="ink" id="new">New article</button>
+  <input type="search" id="find" placeholder="Find an article" aria-label="Find an article">
+  <ul id="entries-list"></ul>
+  <div class="ship">
+    <button type="button" id="build">Build the site</button>
+    <p id="build-note" role="status"></p>
+  </div>
+</nav>
+<main class="write">
+  <div class="status"><p id="saved" role="status"></p><a id="open" target="_blank" rel="noopener" href="/">Open the page</a></div>
+  <div class="clash" id="clash" hidden><p>This article was changed somewhere else since you opened it.</p><button type="button" id="theirs">Load that version</button><button type="button" id="mine">Keep mine</button></div>
+  <form id="fields" onsubmit="return false">
+    <textarea id="f-title" class="title" rows="1" aria-label="Title" placeholder="Title"></textarea>
+    <textarea id="f-description" class="sub" rows="2" aria-label="Subtitle" placeholder="Subtitle"></textarea>
+    <div class="row">
+      <label>Date <input id="f-date" type="date"></label>
+      <label>Topic <input id="f-topic" list="topics" autocomplete="off"></label><datalist id="topics"></datalist>
+      <label class="tick"><input id="f-notable" type="checkbox"> Notable</label>
+      <label class="tick"><input id="f-toc" type="checkbox"> Contents list</label>
+    </div>
+    <div class="row">
+      <button type="button" id="cover">Choose opening picture</button>
+      <span id="cover-on" hidden><img id="cover-img" alt=""><button type="button" class="quiet" id="cover-off">Remove</button></span>
+      <span class="live"><label><input type="radio" name="state" id="s-draft"> Draft</label><label><input type="radio" name="state" id="s-live"> On the site</label></span>
+    </div>
+    <div class="row" id="cover-words" hidden>
+      <label class="wide">Caption <input id="f-imageCaption" autocomplete="off"></label>
+      <label class="wide">Description for blind readers <input id="f-imageAlt" autocomplete="off"></label>
+    </div>
+  </form>
+  <form id="home-fields" onsubmit="return false" hidden>
+    <textarea id="h-title" class="title" rows="1" aria-label="Name of the journal" placeholder="Name of the journal"></textarea>
+    <textarea id="h-about" class="sub" rows="2" aria-label="Line under the name" placeholder="Line under the name"></textarea>
+    <div class="row">
+      <label>Picture <select id="h-which"></select></label>
+      <span id="h-own" hidden><img id="h-img" alt=""><button type="button" class="quiet" id="h-pick">Change picture</button></span>
+    </div>
+    <div class="row" id="h-words"><label class="wide">Caption <input id="h-imageCaption" autocomplete="off"></label><label class="wide" id="h-alt-row">Description for blind readers <input id="h-imageAlt" autocomplete="off"></label></div>
+  </form>
+  <div class="tools" id="tools" role="toolbar" aria-label="Formatting"></div>
+  <div id="text"></div>
+  <p class="trouble" id="trouble" role="status" hidden></p>
+  <p class="foot"><button type="button" class="quiet" id="delete">Delete this article</button></p>
+</main>
+<section class="look" aria-label="Preview">
+  <div class="status"><p>Drag pictures here to move them.</p><span class="live"><label><input type="radio" name="size" value="1280" checked> Computer</label><label><input type="radio" name="size" value="390"> Phone</label></span></div>
+  <div class="stage" id="stage"></div>
+</section>
+<dialog id="d-new"><form method="dialog"><h2>New article</h2><label class="wide">Title <input id="new-title" autocomplete="off" required></label><p class="err" id="new-err"></p><menu><button type="button" data-close>Cancel</button><button class="ink" id="new-go">Create draft</button></menu></form></dialog>
+<dialog id="d-pic" class="big"><form method="dialog"><h2 id="pic-head">Add a picture</h2><div class="shelf" id="shelf"></div>
+  <p><button type="button" id="pic-up">Upload from this computer</button><input type="file" id="pic-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></p>
+  <div class="row" id="pic-how"><label class="wide">Caption <input id="pic-cap" autocomplete="off"></label>
+  <label>Place <select id="pic-place"><option value="right">Right, text beside it</option><option value="left">Left, text beside it</option><option value="line">On its own line</option><option value="free">Anywhere, over the page</option></select></label>
+  <label>Size <select id="pic-size"><option value="small">Small</option><option value="medium" selected>Medium</option><option value="large">Large</option><option value="full">Full width</option></select></label></div>
+  <p class="err" id="pic-err"></p><menu><button type="button" data-close>Cancel</button><button class="ink" id="pic-go" disabled>Use this picture</button></menu></form></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/assets/shrink.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

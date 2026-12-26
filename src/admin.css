@@ -1,0 +1,75 @@
+/* The writing desk. Colours and lettering come from journal.css. */
+body.desk{display:grid;grid-template-columns:236px minmax(0,1fr) minmax(0,1.12fr);gap:18px;height:100vh;padding:18px;overflow:hidden;font:16px/1.4 var(--print);color:var(--ink)}
+.desk>:is(nav,main,section){min-height:0;background:linear-gradient(color-mix(in srgb,var(--paper) 72%,#0000) 0 0),url(../img/worn.webp) 0 0/1180px,var(--paper);box-shadow:2px 6px 18px #1b0e0599}
+.desk [hidden]{display:none!important}
+.desk :is(button,input,select,textarea){font:inherit;color:inherit}
+.desk button{min-height:36px;padding:4px 12px;border:1.5px solid var(--ink);background:var(--sheet);cursor:pointer}
+.desk button:hover{background:#fffaf0}
+.desk button:disabled{opacity:.45;cursor:default}
+.desk .ink{background:var(--ink);color:#fff}.desk .ink:hover{background:#3b3b44}
+.desk .quiet{border-color:#0000;background:none;text-decoration:underline;text-underline-offset:3px}
+.desk :is(input:not([type=checkbox],[type=radio]),select,textarea){min-height:36px;padding:4px 8px;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;background:#fffaf066}
+.desk :is([type=checkbox],[type=radio]){width:17px;height:17px;margin:0 5px 0 0;vertical-align:-3px;accent-color:var(--red)}
+.desk p{margin:0}
+
+.list{display:flex;flex-direction:column;gap:10px;padding:16px 14px}
+.list ul{flex:1;min-height:80px;overflow-y:auto;list-style:none;margin:0 -14px;padding:0}
+.list li button{display:block;width:100%;padding:8px 14px;border:0;background:none;text-align:left;font:22px/1.15 "Rough",cursive;text-transform:uppercase}
+.list li button:hover{background:#6b441a1f}
+.list li [aria-current]{background:var(--sheet);color:var(--red)}
+.list small{display:block;font:14px/1.5 var(--print);text-transform:none;color:#44474c}
+.list small b{color:var(--red);font-weight:400}
+.ship{border-top:1px solid var(--rule);padding-top:12px}
+.ship button{width:100%}
+.ship p{margin-top:8px;font-size:14px;overflow-wrap:anywhere}
+
+.write{display:flex;flex-direction:column;overflow-y:auto;padding:12px 24px 10px}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 16px;min-height:34px;font-size:15px;color:#44474c}
+.status .bad,.err,.trouble{color:#a30f18}
+.desk .write .title{width:100%;padding:4px 0;border:0;background:none;resize:none;field-sizing:content;font:400 31px/1.2 var(--title);text-transform:uppercase;-webkit-text-stroke:.032em currentColor;paint-order:stroke fill}
+@supports(field-sizing:content){.desk .write :is(.title,.sub){overflow:hidden}} /* these grow with their text */
+.write .title::placeholder{-webkit-text-stroke:0;color:#8d8469}
+.desk .write .sub{width:100%;padding:0;border:0;background:none;resize:none;field-sizing:content;font:15px/1.7 var(--sub)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:8px 0}
+.row label{white-space:nowrap}
+.row label.wide,dialog label.wide{flex:1 1 220px;display:flex;align-items:center;gap:8px}
+.wide input{flex:1;min-width:0}
+#f-topic{width:150px}
+:is(#cover-img,#h-img){height:46px;margin-right:4px;border:3px solid #f8efd6;box-shadow:1px 2px 4px #0005;transform:rotate(-2.5deg);vertical-align:middle}
+.row select{max-width:320px}
+.live{display:inline-flex;gap:14px}
+.row .live{margin-left:auto}
+.tools{position:sticky;top:-12px;z-index:3;background:var(--paper);display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;padding:6px 0;border-top:1.5px solid var(--ink)}
+.desk .tools button{min-height:32px;padding:2px 9px;border:1px solid #0000;background:none;font-size:15px}
+.tools .underline{display:inline-flex;align-items:center;padding-left:9px;font-size:15px}
+.desk .tools .underline button{display:grid;place-items:center;padding:2px 5px}
+.tools .underline path{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.tools .ink-red path{stroke:var(--red)}
+.desk .tools button:hover{border-color:var(--ink);background:var(--sheet)}
+#text{flex:1 0 auto;display:flex;min-height:300px}
+#text .cm-editor{flex:1;min-width:0;background:var(--sheet);box-shadow:inset 0 0 0 1px var(--rule)}
+#text .cm-scroller{max-height:none;font:17px/1.6 var(--mono)}
+#text .cm-content{padding:14px 16px 60px;background:none}
+#text .cm-activeLine{background:none}
+.trouble{padding:9px 12px;margin-top:8px!important;border:1.5px solid #a30f18;background:var(--sheet);white-space:pre-wrap;overflow-wrap:anywhere}
+.clash{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0;padding:9px 12px;border:1.5px solid var(--red);background:var(--sheet)}
+.clash p{flex:1 1 200px}
+.foot{padding-top:4px}
+.idle>*:not(.status){visibility:hidden}
+
+.look{display:flex;flex-direction:column;padding:12px 14px 14px}
+.stage{position:relative;flex:1;min-height:0;overflow:hidden;background:#4a2f1a}
+.stage iframe{position:absolute;top:0;left:0;border:0;transform-origin:0 0;visibility:hidden}
+.stage iframe.on{visibility:visible}
+
+.desk dialog{width:min(480px,92vw);padding:22px 26px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);box-shadow:4px 12px 40px #000a}
+.desk dialog.big{width:min(760px,94vw)}
+.desk dialog::backdrop{background:#1b0e0599}
+.desk dialog h2{margin:0 0 14px;font:400 26px/1.2 var(--head)}
+.desk menu{display:flex;justify-content:flex-end;gap:10px;margin:16px 0 0;padding:0}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;max-height:44vh;overflow-y:auto;margin-bottom:14px;padding:6px}
+.desk .shelf button{height:104px;padding:7px;border:0;background:#f8efd6;box-shadow:1px 2px 5px #0005}
+.shelf img{display:block;width:100%;height:100%;object-fit:cover}
+.shelf [aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}
+.toast{position:fixed;z-index:9;left:50%;bottom:24px;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:10px 18px;background:var(--ink);color:#fff}
+.desk .toast button{color:#fff;background:none;border-color:#fff}
+@media(max-width:1050px){body.desk{display:block;height:auto;overflow:visible}.desk>:is(nav,main,section){margin-bottom:16px}.list ul{max-height:240px}.stage{height:75vh;flex:none}}
